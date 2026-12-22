@@ -678,6 +678,8 @@ class InsertionTest {
         assertEquals(PhoneLanguage(DictationLanguage.German, "日本語"), phone("ja-JP", "de-DE"))
         // 中文 is dictated, so a Chinese phone dictates in it.
         assertEquals(PhoneLanguage(DictationLanguage.Chinese), phone("zh-CN"))
+        // Bahasa Indonesia is dictated, so an Indonesian phone dictates in it.
+        assertEquals(PhoneLanguage(DictationLanguage.Indonesian), phone("id-ID"))
         // The phone's own list, whatever Hex's App language: English only, with Hex in 中文, is English, said as such.
         assertEquals(PhoneLanguage(DictationLanguage.English), phone("en-US"))
         assertEquals(PhoneLanguage(DictationLanguage.English, "Dansk"), phone("da-DK", "en-US"))

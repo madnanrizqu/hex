@@ -67,6 +67,9 @@ internal object SpokenText {
         // Turkish "ııı", "eee", "ımm", "hımm" and "hmm", but never "e", "ee" or the numeral II: case-sensitive, since
         // ignoring case would read I as ı and i alike. A sentence's capital may lead.
         "tr" -> "(?-i:[ıI]ı+|[eE]ee+|[ıI]mm+|[hH]ımm+|[hH]mm*)"
+        // Indonesian "eee", "emm" and "hmm", but never "e" or "eh": "eh" is an interjection that
+        // opens sentences ("Eh, sudah makan?"), and a lone "e" is as likely the letter's name.
+        "id" -> "e{2,}h*m*|em+|ehm+|hm+|mm+"
         else -> null
     }
 
@@ -436,6 +439,10 @@ internal object SpokenText {
         "no" to ("alle at av bare da de del dem den denne der det dette du eller en er et etter for fordi fra går ha han " +
             "har hun hva hvis hvor i igjen ikke inn ja jeg kan kanskje med men mer meg min nei når og også om opp på så " +
             "seg skal som til takk uten var vi vil være å").split(' ').toSet(),
+        "id" to ("ada akan atau adalah belum bisa bukan dan dari dengan di dia itu ini juga jangan karena kami kamu kita " +
+            "ketika kalau mau mereka tidak untuk pergi saya sangat sudah tahu telah tapi terima kasih yang ya kemarin " +
+            "hari besok sekarang lagi masih hanya seperti lebih banyak baik datang lihat menjadi ingin harus dapat " +
+            "setelah sebelum tentang antara tanpa oleh kepada mulai sejak hingga").split(' ').toSet(),
     ).let { it + ("nb" to it.getValue("no")) + ("nn" to it.getValue("no")) }
 
     /** Whether text before the cursor leaves the next words at a sentence start: none (or only

@@ -3,18 +3,21 @@ package ly.anoma.hex.speech
 import java.util.Locale
 
 /** Deletion-only repairs. ES/DE/NO mirror SpokenCleanupRules; English uses explicit
- * markers and safe replacement anchors in lieu of iOS's learned English tagger. */
+ * markers and safe replacement anchors in lieu of iOS's learned English tagger. Indonesian has
+ * explicit markers of its own, as English does. */
 internal object SpokenCleanup {
-    /** Whether cleanup has rules for [code]: English, Spanish, German and Norwegian (Bokmål or
-     * Nynorsk, written "no" by Whisper). Another language keeps its words as heard, so a switch
-     * reading On there would promise a cleanup nothing runs. */
+    /** Whether cleanup has rules for [code]: English, Spanish, German, Norwegian (Bokmål or
+     * Nynorsk, written "no" by Whisper) and Indonesian. Another language keeps its words as
+     * heard, so a switch reading On there would promise a cleanup nothing runs. */
     fun supports(code: String): Boolean =
         code.substringBefore('-').substringBefore('_').lowercase(Locale.ROOT) in supportedLanguages
 
-    private val supportedLanguages = setOf("en", "es", "de", "no", "nb", "nn")
+    private val supportedLanguages = setOf("en", "es", "de", "no", "nb", "nn", "id")
 
     val sounds = mapOf("en" to "um+|uh+|er+|ah+", "es" to "e+h+m*|e+m+|m{2,}|hm+",
-        "de" to "ä+h+m*|ö+h+m*|hm+", "no" to "e+h+m*|ø+h+m*|ö+h+m*|hm+")
+        "de" to "ä+h+m*|ö+h+m*|hm+", "no" to "e+h+m*|ø+h+m*|ö+h+m*|hm+",
+        // Never a bare "e" or "eh": "eh" is an interjection that opens sentences ("Eh, sudah makan?").
+        "id" to "e{2,}h*m*|e+m+|m{2,}|hm+")
     private const val open = "¿¡\"“«(„"
     private const val close = ",.;:!?…\"”»)"
     private fun phrases(s: String) = s.split('|').filter(String::isNotEmpty).map { it.split(' ') }.sortedByDescending { it.size }
@@ -42,11 +45,18 @@ internal object SpokenCleanup {
         "no" to Rules("", "nei|nei vent|jeg mener|rettere sagt|unnskyld|sorry", "rettere sagt",
             listOf("to tre fire fem seks sju syv åtte ni ti elleve tolv", "mandag tirsdag onsdag torsdag fredag lørdag søndag",
                 "januar februar mars april mai juni juli august september oktober november desember"),
-            "og eller men at jeg du han hun vi en et den det på i til med for som")
+            "og eller men at jeg du han hun vi en et den det på i til med for som"),
+        // Only unambiguous correction phrases are markers: discourse particles (sih, dong, kok, ya)
+        // and negations (bukan, tidak) stay, and a repair needs a pause or a same-kind word before it.
+        "id" to Rules("", "maksud saya|maksudku|lebih tepatnya|tepatnya|maaf",
+            "maksud saya|maksudku|lebih tepatnya|tepatnya",
+            listOf("satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas", "senin selasa rabu kamis jumat sabtu minggu",
+                "januari februari maret april mei juni juli agustus september oktober november desember"),
+            "dan atau tapi yang di ke dari untuk dengan ini itu saya kamu dia kami kita mereka adalah akan sudah belum ada")
     )
     private val protect = ("not no never none nothing nobody nowhere neither nor cannot cant dont doesnt didnt " +
         "wont wouldnt shouldnt couldnt isnt arent wasnt werent hasnt havent hadnt mustnt neednt aint " +
-        "nicht kein keine nunca ikke aldri").split(' ').toSet()
+        "nicht kein keine nunca ikke aldri tidak bukan jangan belum").split(' ').toSet()
     private fun negation(word: String) = bare(word).replace('’', '\'').let { it in protect || it.endsWith("n't") }
     private fun capitalized(word: String) =
         if (word.firstOrNull()?.isLowerCase() == true && word.drop(1).none(Char::isUpperCase)) word.replaceFirstChar { it.uppercase(Locale.ROOT) } else word

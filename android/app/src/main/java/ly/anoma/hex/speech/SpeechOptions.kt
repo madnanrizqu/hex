@@ -54,11 +54,16 @@ internal enum class DictationLanguage(val code: String, val label: String, val l
     Swedish("sv", "Svenska", Spoken.Swedish), Turkish("tr", "Türkçe", Spoken.Turkish),
     // One entry for Mandarin in either script: Whisper has a single "zh". No layout or typing model: the text goes in as
     // the model writes it, and Polished closes it with "。" (SpokenText's ideographic ending).
-    Chinese("zh", "中文", null);
+    Chinese("zh", "中文", null),
+    // Indonesian has no layout or typing model of its own yet: it is typed on the English keys, as Nederlands and
+    // Polski are, and Whisper has a single "id".
+    Indonesian("id", "Bahasa Indonesia", null);
 
     companion object {
         fun matching(code: String?): DictationLanguage? = when (code) {
             "no", "nb", "nn" -> Norwegian
+            // Indonesian's old ISO 639 code, which a phone's language list can still carry.
+            "in" -> Indonesian
             else -> entries.firstOrNull { it.code == code }
         }
         /** Automatic: the keyboard's layout when one is chosen there, as iPhone dictation follows the
@@ -110,8 +115,8 @@ internal fun phoneLanguage(chosen: DictationLanguage?, pinned: Spoken?, system: 
 
 /** The layout whose typing model the keyboard reads: the one pinned in Keyboard › Keyboard layout, else the
  * dictation language's own. Null when the keys are only English's stand-in for a language with no layout
- * (Nederlands, Polski, 中文): English's next words and autocorrections are not that language's. Null too for a layout
- * with no model of its own yet (Русский), whose letters type as tapped. */
+ * (Nederlands, Polski, 中文, Bahasa Indonesia): English's next words and autocorrections are not that language's.
+ * Null too for a layout with no model of its own yet (Русский), whose letters type as tapped. */
 internal fun typingLayout(pinned: Spoken?, spoken: DictationLanguage): Spoken? = (pinned ?: spoken.layout)?.takeIf { it.hasModel }
 
 /** The language a swipe can't be read in, named in the strip's note, as the space bar or Keyboard layout names it:

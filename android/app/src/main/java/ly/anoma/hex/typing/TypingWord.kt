@@ -95,7 +95,7 @@ internal class TypingWord(val decoder: SpatialDecoder, val spatial: Boolean) {
      * predictions lowercase; your own words and shortcuts keep theirs. */
     var addsCapitals = true
     /** English's word list standing in for a dictation language with no layout or typing model of its own
-     * (Nederlands, Polski, Русский): the keys' geometry and your personal dictionary still work,
+     * (Nederlands, Polski, Русский, Bahasa Indonesia): the keys' geometry and your personal dictionary still work,
      * but the model's completions, next words, autocorrection, tap correction and emoji keywords are English's
      * and stay off. */
     var standIn = false
